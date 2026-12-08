@@ -16,4 +16,5 @@ let pos=0;
 users.forEach(element => {
     pos++;
     console.log(`user-${pos} name: ${element.name}`);
+    console.log(`user-${pos} name: ${element.email}`);
 });

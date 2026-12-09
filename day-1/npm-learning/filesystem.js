@@ -7,14 +7,21 @@ import fs from "node:fs";
 // console.log(text2);
 
 //reading existing users info 
-const fullJsonData = fs.readFileSync("users.json", "utf-8");
-console.log(fullJsonData);
-//return specific data from json file 
-const users=JSON.parse(fullJsonData);
-console.log(users)
-let pos=0;
-users.forEach(element => {
-    pos++;
-    console.log(`user-${pos} name: ${element.name}`);
-    console.log(`user-${pos} name: ${element.email}`);
+fs.readFile("users.json", "utf-8", (err, fullJsonData) => {
+  if (err) {
+    console.error("Failed to read file:", err.message);
+    return;
+  }
+
+  try {
+    const users = JSON.parse(fullJsonData);
+    let pos =0;
+    users.forEach((user) => {
+        pos++;
+      console.log(`user-${pos} name: ${user.name}`);
+      console.log(`user-${pos} email: ${user.email}`);
+    });
+  } catch (parseErr) {
+    console.error("Invalid JSON format:", parseErr.message);
+  }
 });

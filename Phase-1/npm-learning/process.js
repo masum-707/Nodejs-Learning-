@@ -1,0 +1,10 @@
+console.log(process.version);
+console.log(process.platform);
+console.log(process.arch);
+console.log(process.cwd());
+console.log(process.argv);
+// console.log(process.env);
+console.log(process.env.NODE_ENV);
+console.log(process.env.PORT);
+const port = process.env.PORT || 3000;
+console.log(port);

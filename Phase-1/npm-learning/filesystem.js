@@ -18,6 +18,7 @@ fs.readFile("users.json", "utf-8", (err, fullJsonData) => {
 
   try {
     userList = JSON.parse(fullJsonData);
+    console.log(`Total users:`, userList.length);
     let pos = 0;
     userList.forEach((user) => {
       pos++;

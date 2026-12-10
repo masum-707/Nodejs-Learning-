@@ -17,6 +17,6 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.log("Node version:", process.version);
   console.log("Operating system:", process.platform);
   console.log("username", process.env.DB_USER);
-  console.log("username", process.env.DB_PASSWORD);
-  console.log("username", process.env.DB_HOST);
+  console.log("password", process.env.DB_PASSWORD);
+  console.log("DB_Host", process.env.DB_HOST);
 }

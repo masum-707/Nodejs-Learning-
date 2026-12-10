@@ -31,11 +31,12 @@ fs.readFile("users.json", "utf-8", (err, fullJsonData) => {
 });
 
 function getUserById(userId) {
-  if (!Number.isInteger(userId) || userId <= 0) {
+  const id = Number(userId);
+  if (!Number.isInteger(id) || id <= 0) {
     throw new ValidationError("Invalid user ID");
   }
 
-  const user = userList.find((user) => user.id === userId);
+  const user = userList.find((user) => user.id === id);
 
   if (user) {
     console.log(user);

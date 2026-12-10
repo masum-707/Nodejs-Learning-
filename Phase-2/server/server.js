@@ -42,7 +42,16 @@ try {
 const server = http.createServer((req, res) => {
   //   res.setHeader("Content-Type", "text/plain");
   //   res.end("test server successfully created");
-  if (req.method === "GET" && req.url === "/api/users") {
+  //   console.log(req.url);
+
+  //extract pathname & query parameter
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  //   console.log(url);
+  const pathname = url.pathname;
+  const id = url.searchParams.get("id");
+  console.log(pathname, id);
+  //   console.log(req.method, req.url);
+  if (req.method === "GET" && pathname === "/api/users") {
     sendResponse(res, 200, users);
   } else {
     sendResponse(res, 404, { message: "Not found" });

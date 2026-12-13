@@ -32,7 +32,7 @@ try {
   console.log("No users");
   users = [];
 }
-
+console.log(users);
 // const users = [
 //   { id: 1, name: "Rahim" },
 //   { id: 2, name: "Karim" },

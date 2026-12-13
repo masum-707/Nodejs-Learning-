@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "server": "node server/server.js", 
-    "client": "node client/client.js"
+    "client": "node client/client.js",
+    "dev": "node --watch server/server.js"
   },
   "keywords": [],
   "author": "",

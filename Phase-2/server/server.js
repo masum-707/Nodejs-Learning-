@@ -70,33 +70,54 @@ const server = http.createServer((req, res) => {
 
     if (req.method === "POST" && pathname === "/api/users") {
       let body = "";
+      let totalBytes = 0;
+      let isTooLarge = false;
+      const MAX_SIZE = 10 * 1024;
 
       req.on("data", (chunk) => {
+        if (isTooLarge) return;
+
+        totalBytes += Buffer.byteLength(chunk);
+
+        if (totalBytes > MAX_SIZE) {
+          isTooLarge = true;
+          sendResponse(res, 413, { message: "Payload too large" });
+          req.destroy();
+          return;
+        }
+
         body += chunk.toString();
       });
 
       req.on("end", async () => {
+        if (isTooLarge) return;
         try {
-          const newUser = JSON.parse(body);
+          const updatedUsers = [...users, newUser];
 
-          users.push(newUser);
           await fs.writeFile(
             _usersFilePath,
-            JSON.stringify(users, null, 2),
+            JSON.stringify(updatedUsers, null, 2),
             "utf-8",
           );
+
+          users = updatedUsers;
 
           sendResponse(res, 201, { message: "successfully created" });
         } catch (err) {
           console.error(err);
-          sendResponse(res, 400, {
-            message: "Invalid JSON or file write error",
+          const status = err instanceof SyntaxError ? 400 : 500;
+          sendResponse(res, status, {
+            message:
+              status === 400 ? "Invalid JSON format" : "Server internal issue",
           });
         }
       });
+
+      return;
     }
+    sendResponse(res, 404, { message: "Route not found" });
   } catch (e) {
-    sendResponse(res, 404, { message: "Failed operation" });
+    sendResponse(res, 500, { message: "Server internal issue" });
   }
 });
 

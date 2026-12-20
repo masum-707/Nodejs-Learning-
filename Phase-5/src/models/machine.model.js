@@ -18,5 +18,28 @@ class Machine {
     const [result] = await pool.execute(sql, [name, type, status]);
     return result.insertId;
   }
+
+  static async update(id, updatedField) {
+    const allowedFields = ["name", "type", "status"];
+    const updates = [];
+    const values = [];
+
+    for (const key of allowedFields) {
+      if (updatedField[key] !== undefined) {
+        updates.push(`${key} = ?`);
+        values.push(updatedField[key]);
+      }
+    }
+
+    if (updates.length === 0) {
+      return null;
+    }
+
+    values.push(id);
+    const sql = `UPDATE machines SET ${updates.join(", ")} WHERE id = ?`;
+    const [result] = await pool.execute(sql, values);
+
+    return result;
+  }
 }
 export default Machine;

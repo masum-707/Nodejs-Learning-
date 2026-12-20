@@ -17,13 +17,18 @@ try {
   console.log("machine id-4 info", machine);
 
   //create new machine
-  const machineF = {
-    name: "Machine-F",
-    type: "router-2",
-    status: "inactive",
-  };
-  const result = await Machine.create(machineF);
-  console.log("create id-", result);
+  // const machineF = {
+  //   name: "Machine-F",
+  //   type: "router-2",
+  //   status: "inactive",
+  // };
+  // const result = await Machine.create(machineF);
+  // console.log("create id-", result);
+
+  //update
+  const updatedField = { status: "inactive" };
+  const updateResult = await Machine.update(4, updatedField);
+  console.log("updated info", updateResult);
 } catch (error) {
   console.error("Database connection failed:", error.message);
 } finally {

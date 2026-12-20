@@ -1,4 +1,5 @@
 import pool from "./config/db.js";
+import Machine from "./models/machine.model.js";
 
 try {
   // const rows = await pool.query("SELECT 1 AS result");
@@ -7,10 +8,13 @@ try {
   // const sql = "SELECT * FROM users WHERE email = ?";
   // const [info] = await pool.execute(sql, [email]);
   // console.log("karim info", info);
-
-  const sql = "select * from machines where status=?";
-  const [machine] = await pool.execute(sql, ["active"]);
-  console.log(machine);
+  // const sql = "select * from machines where status=?";
+  // const [machine] = await pool.execute(sql, ["active"]);
+  // console.log(machine);
+  // const machines = await Machine.findAll();
+  // console.log("All machines:", machines);
+  const machine = await Machine.searchById(2);
+  console.log("machine id-2 info", machine);
 } catch (error) {
   console.error("Database connection failed:", error.message);
 } finally {

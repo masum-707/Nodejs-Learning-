@@ -11,10 +11,10 @@ try {
   // const sql = "select * from machines where status=?";
   // const [machine] = await pool.execute(sql, ["active"]);
   // console.log(machine);
-  const machines = await Machine.findAll();
-  console.log("All machines:", machines);
-  const machine = await Machine.findById(4);
-  console.log("machine id-4 info", machine);
+  // const machines = await Machine.findAll();
+  // console.log("All machines:", machines);
+  // const machine = await Machine.findById(4);
+  // console.log("machine id-4 info", machine);
 
   //create new machine
   // const machineF = {
@@ -26,9 +26,11 @@ try {
   // console.log("create id-", result);
 
   //update
-  const updatedField = { status: "inactive" };
-  const updateResult = await Machine.update(4, updatedField);
-  console.log("updated info", updateResult);
+  // const updatedField = { status: "inactive" };
+  // const updateResult = await Machine.update(4, updatedField);
+  // console.log("updated info", updateResult);
+  const result = await Machine.findAllWithDepartment();
+  console.log(result);
 } catch (error) {
   console.error("Database connection failed:", error.message);
 } finally {

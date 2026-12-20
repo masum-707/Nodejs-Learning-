@@ -41,5 +41,11 @@ class Machine {
 
     return result;
   }
+  static async findAllWithDepartment() {
+    const sql =
+      "select machines.id as machine_id, machines.name as machine_name,machines.type,machines.status,departments.name as department_name from machines left join departments on machines.department_id =departments.id";
+    const [rows] = await pool.execute(sql);
+    return rows;
+  }
 }
 export default Machine;

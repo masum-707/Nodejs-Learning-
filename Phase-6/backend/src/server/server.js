@@ -1,5 +1,5 @@
 import http from "node:http";
-import pool from "../config/db_config.js";
+import Router from "../router/router.js";
 
 function sendResponse(res, statusCode, data) {
   res.statusCode = statusCode;
@@ -7,32 +7,37 @@ function sendResponse(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
+const router = new Router();
+
+// Temporary route handlers
+function getAllMachines(req, res) {
+  sendResponse(res, 200, {
+    success: true,
+    message: "Machines retrieved successfully",
+  });
+}
+
+function createMachine(req, res) {
+  sendResponse(res, 201, {
+    success: true,
+    message: "Machine created successfully",
+  });
+}
+
+// Register routes
+router.get("/api/machines", getAllMachines);
+
+router.post("/api/machines", createMachine);
+
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const pathname = url.pathname;
-
-    if (req.method === "GET" && pathname === "/api/db-check") {
-      const [rows] = await pool.execute("SELECT 1 AS result");
-
-      sendResponse(res, 200, {
-        success: true,
-        message: "Database connected successfully",
-        data: rows[0],
-      });
-      return;
-    }
-
-    sendResponse(res, 404, {
-      success: false,
-      message: "Route not found",
-    });
+    router.handle(req, res);
   } catch (err) {
-    console.error("Database check failed:", err.message);
+    console.error("something went wrong:", err.message);
 
     sendResponse(res, 500, {
       success: false,
-      message: "Database connection failed",
+      message: "server internal error",
     });
   }
 });

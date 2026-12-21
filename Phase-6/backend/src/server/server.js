@@ -23,8 +23,18 @@ function createMachine(req, res) {
     message: "Machine created successfully",
   });
 }
+function getMachineById(req, res) {
+  const machineId = req.params.id;
+
+  sendResponse(res, 200, {
+    success: true,
+    machineId,
+  });
+}
 
 // Register routes
+router.get("/api/machines/:id", getMachineById);
+
 router.get("/api/machines", getAllMachines);
 
 router.post("/api/machines", createMachine);

@@ -29,6 +29,31 @@ class Router {
     this.register("DELETE", path, handler);
   }
 
+  matchRoute(routePath, requestPath) {
+    const routeSegments = routePath.split("/");
+    const requestSegments = requestPath.split("/");
+
+    if (routeSegments.length !== requestSegments.length) {
+      return null;
+    }
+
+    const params = {};
+
+    for (let i = 0; i < routeSegments.length; i++) {
+      const routeSegment = routeSegments[i];
+      const requestSegment = requestSegments[i];
+
+      if (routeSegment.startsWith(":")) {
+        const paramName = routeSegment.slice(1);
+        params[paramName] = requestSegment;
+      } else if (routeSegment !== requestSegment) {
+        return null;
+      }
+    }
+
+    return params;
+  }
+
   handle(req, res) {
     const method = req.method.toUpperCase();
 
@@ -36,26 +61,34 @@ class Router {
 
     const path = url.pathname;
 
-    const key = `${method}:${path}`;
+    for (const [key, handler] of this.routes) {
+      const separatorIndex = key.indexOf(":");
 
-    const handler = this.routes.get(key);
+      const routeMethod = key.slice(0, separatorIndex);
+      const routePath = key.slice(separatorIndex + 1);
 
-    if (!handler) {
-      res.writeHead(404, {
-        "Content-Type": "application/json",
-      });
+      if (routeMethod !== method) {
+        continue;
+      }
 
-      res.end(
-        JSON.stringify({
-          success: false,
-          message: "Route not found",
-        }),
-      );
+      const params = this.matchRoute(routePath, path);
 
-      return;
+      if (params !== null) {
+        req.params = params;
+        return handler(req, res);
+      }
     }
 
-    handler(req, res);
+    res.writeHead(404, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(
+      JSON.stringify({
+        success: false,
+        message: "Route not found",
+      }),
+    );
   }
 }
 

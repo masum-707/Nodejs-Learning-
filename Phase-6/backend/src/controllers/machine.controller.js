@@ -8,7 +8,13 @@ function sendResponse(res, statusCode, data) {
 
 async function getMachineById(req, res) {
   try {
-    const machineId = req.params.id;
+    const machineId = Number(req.params.id);
+    if (!Number.isInteger(machineId) || machineId <= 0) {
+      return sendResponse(res, 400, {
+        success: false,
+        message: "Invalid machine ID",
+      });
+    }
     const data = await Machine.findById(machineId);
 
     if (!data) {

@@ -1,17 +1,5 @@
 import http from "node:http";
-import Router from "../router/router.js";
-import machineController from "../controllers/machine.controller.js";
-
-function sendResponse(res, statusCode, data) {
-  res.statusCode = statusCode;
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-}
-
-const router = new Router();
-
-// Register routes
-router.get("/api/machines/:id", machineController.getMachineById);
+import router from "../routes/machine.routes.js";
 
 const server = http.createServer(async (req, res) => {
   try {

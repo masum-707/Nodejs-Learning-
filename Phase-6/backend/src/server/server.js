@@ -32,8 +32,24 @@ function getMachineById(req, res) {
   });
 }
 
+function getWorkOrderById(req, res) {
+  const machineId = req.params.machineId;
+  const workOrderId = req.params.workOrderId;
+
+  sendResponse(res, 200, {
+    success: true,
+    machineId,
+    workOrderId,
+  });
+}
+
 // Register routes
 router.get("/api/machines/:id", getMachineById);
+
+router.get(
+  "/api/machines/:machineId/work-orders/:workOrderId",
+  getWorkOrderById,
+);
 
 router.get("/api/machines", getAllMachines);
 

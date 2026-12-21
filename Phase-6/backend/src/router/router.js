@@ -54,7 +54,7 @@ class Router {
     return params;
   }
 
-  handle(req, res) {
+  async handle(req, res) {
     const method = req.method.toUpperCase();
 
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -75,7 +75,7 @@ class Router {
 
       if (params !== null) {
         req.params = params;
-        return handler(req, res);
+        return await handler(req, res);
       }
     }
 

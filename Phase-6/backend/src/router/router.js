@@ -3,30 +3,30 @@ class Router {
     this.routes = new Map();
   }
 
-  register(method, path, handler) {
+  register(method, path, ...handlers) {
     const key = `${method}:${path}`;
 
-    this.routes.set(key, handler);
+    this.routes.set(key, handlers);
   }
 
-  get(path, handler) {
-    this.register("GET", path, handler);
+  get(path, ...handlers) {
+    this.register("GET", path, ...handlers);
   }
 
-  post(path, handler) {
-    this.register("POST", path, handler);
+  post(path, ...handlers) {
+    this.register("POST", path, ...handlers);
   }
 
-  put(path, handler) {
-    this.register("PUT", path, handler);
+  put(path, ...handlers) {
+    this.register("PUT", path, ...handlers);
   }
 
-  patch(path, handler) {
-    this.register("PATCH", path, handler);
+  patch(path, ...handlers) {
+    this.register("PATCH", path, ...handlers);
   }
 
-  delete(path, handler) {
-    this.register("DELETE", path, handler);
+  delete(path, ...handlers) {
+    this.register("DELETE", path, ...handlers);
   }
 
   matchRoute(routePath, requestPath) {
@@ -54,6 +54,23 @@ class Router {
     return params;
   }
 
+  runHandlers(handlers, req, res) {
+    let index = 0;
+
+    const next = () => {
+      if (res.writableEnded) return;
+
+      const handler = handlers[index];
+      index++;
+
+      if (!handler) return;
+
+      handler(req, res, next);
+    };
+
+    next();
+  }
+
   async handle(req, res) {
     const method = req.method.toUpperCase();
 
@@ -61,7 +78,7 @@ class Router {
 
     const path = url.pathname;
 
-    for (const [key, handler] of this.routes) {
+    for (const [key, handlers] of this.routes) {
       const separatorIndex = key.indexOf(":");
 
       const routeMethod = key.slice(0, separatorIndex);
@@ -75,7 +92,8 @@ class Router {
 
       if (params !== null) {
         req.params = params;
-        return await handler(req, res);
+        this.runHandlers(handlers, req, res);
+        return;
       }
     }
 

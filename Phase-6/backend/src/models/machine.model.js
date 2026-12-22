@@ -7,5 +7,16 @@ async function findById(id) {
 
   return rows[0] ?? null;
 }
+async function machines() {
+  const sql = "select * from machines where deleted_at is null";
+  const [rows] = await pool.execute(sql);
+  return rows;
+}
 
-export default { findById };
+async function createMachine(machineInfo) {
+  const { code, name, location } = machineInfo;
+  const sql = "insert into machines (code,name,location) values(?,?,?)";
+  const [row] = await pool.execute(sql, [code, name, location]);
+  return row;
+}
+export default { findById, machines, createMachine };

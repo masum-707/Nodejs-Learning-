@@ -1,10 +1,5 @@
 import Machine from "../models/machine.model.js";
-
-function sendResponse(res, statusCode, data) {
-  res.statusCode = statusCode;
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-}
+import sendResponse from "../shared/responseService.js";
 
 async function getMachineById(req, res) {
   const machineId = Number(req.params.id);
@@ -29,4 +24,38 @@ async function getMachineById(req, res) {
   });
 }
 
-export default { getMachineById };
+async function getAllMachines(req, res) {
+  const data = await Machine.machines();
+
+  if (!data) {
+    return sendResponse(res, 404, {
+      success: false,
+      message: "Machine not found",
+    });
+  }
+
+  return sendResponse(res, 200, {
+    success: true,
+    total: data.length,
+    data,
+  });
+}
+
+async function createMachine(req, res) {
+  const data = await Machine.machine();
+
+  if (!data) {
+    return sendResponse(res, 404, {
+      success: false,
+      message: "Machine not found",
+    });
+  }
+
+  return sendResponse(res, 200, {
+    success: true,
+    total: data.length,
+    data,
+  });
+}
+
+export default { getMachineById, getAllMachines, createMachine };

@@ -42,20 +42,24 @@ async function getAllMachines(req, res) {
 }
 
 async function createMachine(req, res) {
-  const data = await Machine.machine();
-
-  if (!data) {
-    return sendResponse(res, 404, {
-      success: false,
-      message: "Machine not found",
+  try {
+    const data = await Machine.createMachine(req.body);
+    // console.log("database operation success", data);
+    return sendResponse(res, 201, {
+      success: true,
+      message: "Machine successfully created",
+      data,
     });
+  } catch (err) {
+    console.log(err);
+    if (err.code === "ER_DUP_ENTRY") {
+      return sendResponse(res, 409, {
+        success: false,
+        message: `Machine with code '${req.body.code.trim()}' already exists`,
+      });
+    }
+    throw err;
   }
-
-  return sendResponse(res, 200, {
-    success: true,
-    total: data.length,
-    data,
-  });
 }
 
 export default { getMachineById, getAllMachines, createMachine };

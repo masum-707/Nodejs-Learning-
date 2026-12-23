@@ -14,9 +14,13 @@ async function machines() {
 }
 
 async function createMachine(machineInfo) {
-  const { code, name, location } = machineInfo;
+  const { code, name, location = null } = machineInfo;
   const sql = "insert into machines (code,name,location) values(?,?,?)";
   const [row] = await pool.execute(sql, [code, name, location]);
-  return row;
+  const machineId = row.insertId;
+  const sql2 =
+    "select id,code,name,location from machines where id=? and deleted_at is null";
+  const [info] = await pool.execute(sql2, [machineId]);
+  return info[0];
 }
 export default { findById, machines, createMachine };

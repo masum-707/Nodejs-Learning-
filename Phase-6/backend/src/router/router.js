@@ -1,3 +1,5 @@
+import errorHandler from "../middleware/errorHandler.js";
+
 class Router {
   constructor() {
     this.routes = new Map();
@@ -57,15 +59,27 @@ class Router {
   runHandlers(handlers, req, res) {
     let index = 0;
 
-    const next = () => {
+    const next = (err) => {
       if (res.writableEnded) return;
+
+      if (err) {
+        return errorHandler(err, req, res);
+      }
 
       const handler = handlers[index];
       index++;
 
       if (!handler) return;
 
-      handler(req, res, next);
+      try {
+        const result = handler(req, res, next);
+
+        if (result && typeof result.then === "function") {
+          result.catch(next);
+        }
+      } catch (err) {
+        next(err);
+      }
     };
 
     next();

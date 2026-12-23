@@ -4,4 +4,4 @@ function sendResponse(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-export default { sendResponse };
+export default sendResponse;

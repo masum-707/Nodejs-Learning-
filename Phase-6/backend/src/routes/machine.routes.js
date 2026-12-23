@@ -2,6 +2,7 @@ import Router from "../router/router.js";
 import machineController from "../controllers/machine.controller.js";
 import bodyParser from "../middleware/bodyParser.js";
 import machineValidation from "../middleware/machineValidation.js";
+import machineUpdateValidation from "../middleware/machineUpdateValidation.js";
 
 const router = new Router();
 router.get("/api/machines/:id", machineController.getMachineById);
@@ -11,6 +12,12 @@ router.post(
   bodyParser,
   machineValidation,
   machineController.createMachine,
+);
+router.patch(
+  "/api/machines/:id",
+  bodyParser,
+  machineUpdateValidation,
+  machineController.updateMachine,
 );
 
 // router.get("/api/test-error", async (req, res) => {

@@ -62,4 +62,42 @@ async function createMachine(req, res) {
   }
 }
 
-export default { getMachineById, getAllMachines, createMachine };
+async function updateMachine(req, res) {
+  const machineId = Number(req.params.id);
+
+  if (!Number.isInteger(machineId) || machineId <= 0) {
+    return sendResponse(res, 400, {
+      success: false,
+      message: "Invalid machine ID",
+    });
+  }
+
+  try {
+    const updateInfo = await Machine.updateMachineInfo(machineId, req.body);
+    if (updateInfo.matchedRows === 0) {
+      return sendResponse(res, 404, {
+        success: false,
+        message: "Machine not found",
+      });
+    }
+    //need to handle corner case like (should not updated_at if others filled not affected->next day (update model))
+    return sendResponse(res, 200, {
+      success: true,
+      message:
+        updateInfo.affectedRows === 1
+          ? "Machine already has the requested information"
+          : "Machine updated successfully",
+    });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return sendResponse(res, 409, {
+        success: false,
+        message: "Machine with this code already exists",
+      });
+    }
+
+    throw err;
+  }
+}
+
+export default { getMachineById, getAllMachines, createMachine, updateMachine };

@@ -23,4 +23,20 @@ async function createMachine(machineInfo) {
   const [info] = await pool.execute(sql2, [machineId]);
   return info[0];
 }
-export default { findById, machines, createMachine };
+
+async function updateMachineInfo(machineId, updatedFiled) {
+  // const numberOfField = Object.keys(updatedFiled).length;
+  const keys = [];
+  const values = [];
+  const allowedFields = ["code", "name", "location"];
+  for (const [key, value] of Object.entries(updatedFiled)) {
+    if (!allowedFields.includes(key))
+      throw new Error(`Invalid update field: ${key}`);
+    keys.push(`${key} = ?`);
+    values.push(value);
+  }
+  const sql = `update machines set ${keys.join(",")},updated_at = CURRENT_TIMESTAMP where id=? and deleted_at is null`;
+  const [result] = await pool.execute(sql, [...values, machineId]);
+  return result;
+}
+export default { findById, machines, createMachine, updateMachineInfo };

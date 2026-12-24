@@ -19,6 +19,7 @@ router.patch(
   machineUpdateValidation,
   machineController.updateMachine,
 );
+router.delete("/api/machines/:id", machineController.deleteMachine);
 
 // router.get("/api/test-error", async (req, res) => {
 //   throw new Error("Central error handler test");

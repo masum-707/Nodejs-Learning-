@@ -39,4 +39,30 @@ async function updateMachineInfo(machineId, updatedFiled) {
   const [result] = await pool.execute(sql, [...values, machineId]);
   return result;
 }
-export default { findById, machines, createMachine, updateMachineInfo };
+
+async function deleteMachineById(machineId) {
+  const sqlExistingId =
+    "select 1 from machines where id=? and deleted_at is null";
+  const [valid] = await pool.execute(sqlExistingId, [machineId]);
+  // console.log("valid info", valid);
+  if (valid.length === 0) return null;
+
+  const checkActiveOrder =
+    "select 1 from work_orders where machine_id=? and status not in('completed','cancelled') and deleted_at is null limit 1";
+  const [orders] = await pool.execute(checkActiveOrder, [machineId]);
+  // console.log(orders);
+  if (orders.length > 0) {
+    return { success: false, message: "machine has active orders" };
+  }
+  const sql =
+    "update machines set deleted_at=CURRENT_TIMESTAMP where id=? and deleted_at is null";
+  const [row] = await pool.execute(sql, [machineId]);
+  return row;
+}
+export default {
+  findById,
+  machines,
+  createMachine,
+  updateMachineInfo,
+  deleteMachineById,
+};

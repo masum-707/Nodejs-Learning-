@@ -94,4 +94,41 @@ async function updateMachine(req, res) {
   }
 }
 
-export default { getMachineById, getAllMachines, createMachine, updateMachine };
+async function deleteMachine(req, res) {
+  const machineId = Number(req.params.id);
+
+  if (!Number.isInteger(machineId) || machineId <= 0) {
+    return sendResponse(res, 400, {
+      success: false,
+      message: "Invalid machine ID",
+    });
+  }
+
+  try {
+    const deleteInfo = await Machine.deleteMachineById(machineId);
+    console.log("delete info", deleteInfo);
+    if (deleteInfo === null) {
+      return sendResponse(res, 404, {
+        success: false,
+        message: "Machine doesn't exist",
+      });
+    }
+    if (deleteInfo?.success === false) {
+      return sendResponse(res, 409, deleteInfo);
+    }
+    return sendResponse(res, 200, {
+      success: true,
+      message: "Machine successfully deleted",
+    });
+  } catch (err) {
+    console.log("deleted error", err);
+    throw err;
+  }
+}
+export default {
+  getMachineById,
+  getAllMachines,
+  createMachine,
+  updateMachine,
+  deleteMachine,
+};

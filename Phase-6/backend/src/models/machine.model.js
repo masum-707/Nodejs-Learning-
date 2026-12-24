@@ -35,7 +35,7 @@ async function updateMachineInfo(machineId, updatedFiled) {
     keys.push(`${key} = ?`);
     values.push(value);
   }
-  const sql = `update machines set ${keys.join(",")},updated_at = CURRENT_TIMESTAMP where id=? and deleted_at is null`;
+  const sql = `update machines set ${keys.join(",")} where id=? and deleted_at is null`;
   const [result] = await pool.execute(sql, [...values, machineId]);
   return result;
 }

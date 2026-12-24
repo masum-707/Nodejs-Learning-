@@ -74,17 +74,11 @@ async function updateMachine(req, res) {
 
   try {
     const updateInfo = await Machine.updateMachineInfo(machineId, req.body);
-    if (updateInfo.matchedRows === 0) {
-      return sendResponse(res, 404, {
-        success: false,
-        message: "Machine not found",
-      });
-    }
-    //need to handle corner case like (should not updated_at if others filled not affected->next day (update model))
+    console.log("updated info", updateInfo);
     return sendResponse(res, 200, {
       success: true,
       message:
-        updateInfo.affectedRows === 1
+        updateInfo.changedRows === 0
           ? "Machine already has the requested information"
           : "Machine updated successfully",
     });

@@ -2,13 +2,17 @@ import pool from "../config/db_config.js";
 
 async function findById(id) {
   // throw new Error("Testing database error");
-  const sql = "SELECT * FROM machines WHERE id = ? AND deleted_at IS NULL";
+  // const sql = "SELECT * FROM machines WHERE id = ? AND deleted_at IS NULL";
+  const sql =
+    "SELECT * FROM machines left join machine_details on machines.id = machine_details.machine_id where machines.id=? AND machines.deleted_at IS NULL";
   const [rows] = await pool.execute(sql, [id]);
 
   return rows[0] ?? null;
 }
 async function machines() {
-  const sql = "select * from machines where deleted_at is null";
+  // const sql = "select * from machines where deleted_at is null";
+  const sql =
+    "select * from machines left join machine_details on machines.id = machine_details.machine_id where machines.deleted_at IS NULL";
   const [rows] = await pool.execute(sql);
   return rows;
 }
